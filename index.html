@@ -807,14 +807,18 @@
 
   // ---------- Unified animation ticker: one rAF for all effects, auto-paused when the tab is hidden ----------
   const rafTasks = [];
-  let rafPaused = document.hidden;
+  // Never cache visibility: read the live state every frame so a stale
+  // initial value can never freeze the animations (cursor, fire, matrix).
   function tickAll(t){
     requestAnimationFrame(tickAll);
-    if (rafPaused) return;
-    for (let i = 0; i < rafTasks.length; i++) rafTasks[i](t);
+    for (let i = 0; i < rafTasks.length; i++){
+      try { rafTasks[i](t); } catch(e){ window.__tickErr = (window.__tickErr||'') + e.message + ';'; }
+    }
   }
   requestAnimationFrame(tickAll);
-  document.addEventListener("visibilitychange", () => { rafPaused = document.hidden; });
+  document.addEventListener("visibilitychange", () => { /* live check in tickAll handles it */ });
+  window.addEventListener("focus", () => requestAnimationFrame(tickAll));
+  window.addEventListener("pageshow", () => requestAnimationFrame(tickAll));
 
   // Reusable ember sprite — replaces hundreds of per-frame radial gradients with one cached drawImage
   const emberSprite = (function(){
@@ -853,6 +857,7 @@
     window.addEventListener("resize", resize);
     resize();
     function frame(t){
+      if (document.hidden) return;
       if (t - last < 75) return;
       last = t;
       ctx.fillStyle = "rgba(0,0,0,0.032)";
@@ -876,7 +881,7 @@
   // ---------- Fire embers emitted by the pointer ----------
   (function fireFx(){
     const canvas = document.getElementById("fireFx");
-    if (!canvas || reduceMotion || coarsePointer || !canvas.getContext) return;
+    if (!canvas || reduceMotion || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0;
     function resize(){
@@ -904,15 +909,16 @@
         });
       }
     }
-    document.addEventListener("mousemove", e => {
-      mx = e.clientX; my = e.clientY;
+    function pointerMove(x, y){
+      mx = x; my = y;
       const now = performance.now();
       if (now - lastEmit > 14){ emit(mx, my, 4); lastEmit = now; }
+    }
+    document.addEventListener("mousemove", e => pointerMove(e.clientX, e.clientY), { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (e.touches && e.touches.length){ pointerMove(e.touches[0].clientX, e.touches[0].clientY); }
     }, { passive: true });
-    let lastFrame = 0;
-    function frame(t){
-      if (t - lastFrame < 32) return;
-      lastFrame = t;
+    function frame(){
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
       if (Math.random() < 0.3 && parts.length < 320) emit(mx, my, 1);
