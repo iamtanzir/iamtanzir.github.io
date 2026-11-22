@@ -49,7 +49,7 @@
     "name": "Impress-Newtex Composite Textiles Ltd."
   },
   "url": "https://iamtanzir.github.io/",
-  "image": "https://iamtanzir.github.io/assets/tanzir-square.jpg",
+  "image": "https://iamtanzir.github.io/assets/tanzir-square-v2.jpg",
   "alumniOf": [
     {"@type": "CollegeOrUniversity", "name": "Islamic University, Kushtia", "url": "https://www.iu.ac.bd/"},
     {"@type": "CollegeOrUniversity", "name": "Asian University of Bangladesh", "url": "https://www.aub.edu.bd/"},
@@ -73,7 +73,7 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Ctext%20y=%22.9em%22%20font-size=%2290%22%3E%F0%9F%98%8E%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" as="image" href="assets/tanzir.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/tanzir-square-v2.jpg" fetchpriority="high">
 <style>
   :root{
     --bg:#000;
@@ -165,27 +165,28 @@
   .role{margin-top:6px;color:var(--muted);font-size:1.05rem}
   .clock{margin-top:10px}
   .clock small{color:var(--muted);font-size:.72rem;letter-spacing:2px;display:block;margin-top:6px}
-  /* LED clock — pure HTML/CSS, no SVG, no external request */
-  .svg-clock{display:block;width:220px;max-width:100%;height:auto;border:1px solid rgba(0,255,65,.22);border-radius:4px;background:#001a08;box-shadow:0 0 24px rgba(0,255,65,.12)}
-  .seg-clock{display:inline-flex;align-items:center;gap:0;background:#001a08;border:1px solid rgba(0,255,65,.22);border-radius:4px;padding:5px 7px;box-shadow:0 0 24px rgba(0,255,65,.12);width:220px;max-width:100%}
-  .seg-digit{position:relative;width:24px;height:48px;margin-right:2px;flex-shrink:0}
-  .seg-digit i{position:absolute;display:block;background:rgba(0,43,13,.9);border-radius:1px}
-  .seg-digit i.on{background:#00ff41;box-shadow:0 0 6px rgba(0,255,65,.85),0 0 14px rgba(0,255,65,.45)}
-  .seg-digit i.a,.seg-digit i.d,.seg-digit i.g{left:4px;width:16px;height:5px;clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 50%,calc(100% - 3px) 100%,3px 100%,0 50%)}
-  .seg-digit i.a{top:0}
-  .seg-digit i.g{top:21.5px}
-  .seg-digit i.d{bottom:0}
-  .seg-digit i.b,.seg-digit i.c{right:0;width:5px;height:19px;clip-path:polygon(0 3px,50% 0,100% 3px,100% calc(100% - 3px),50% 100%,0 calc(100% - 3px))}
-  .seg-digit i.b{top:3px}
-  .seg-digit i.c{bottom:3px}
-  .seg-digit i.e,.seg-digit i.f{left:0;width:5px;height:19px;clip-path:polygon(0 3px,50% 0,100% 3px,100% calc(100% - 3px),50% 100%,0 calc(100% - 3px))}
-  .seg-digit i.f{top:3px}
-  .seg-digit i.e{bottom:3px}
-  .seg-colon{display:flex;flex-direction:column;justify-content:center;gap:13px;height:48px;padding:0 4px;flex-shrink:0}
-  .seg-colon b{width:5px;height:5px;border-radius:50%;background:#00ff41;box-shadow:0 0 7px rgba(0,255,65,.9);display:block}
-  .seg-period{margin-left:auto;display:flex;flex-direction:column;line-height:1.15;text-align:left;flex-shrink:0}
-  .seg-period span{font-size:9px;font-weight:700;font-family:monospace;color:#002b0d;letter-spacing:1px}
+  /* LED clock - faithful reproduction of the reference face, pure HTML/CSS, no SVG, no network */
+  .seg-clock{position:relative;width:220px;height:55px;overflow:hidden;border:1px solid rgba(0,255,65,.22);border-radius:4px;background:#001a08;box-shadow:0 0 24px rgba(0,255,65,.12);contain:layout paint style;--s:0.458333}
+  .seg-clock-inner{position:absolute;top:0;left:0;width:480px;height:120px;transform:scale(var(--s));transform-origin:top left}
+  .seg-clock-inner::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 2px 2px,rgba(0,0,0,.72) 1.2px,transparent 1.35px);background-size:4px 4px}
+  .seg-digit{position:absolute;width:48px;height:90px}
+  .seg-digit i{position:absolute;inset:0;display:block;background:#002b0d}
+  .seg-digit i.on{background:#00ff41;filter:drop-shadow(0 0 3px #00ff41) drop-shadow(0 0 7px rgba(0,255,65,.55))}
+  .seg-digit i.a{clip-path:polygon(12.5% 0%,87.5% 0%,75% 6.67%,25% 6.67%)}
+  .seg-digit i.b{clip-path:polygon(87.5% 0%,100% 6.67%,100% 46.67%,87.5% 53.33%,75% 46.67%,75% 6.67%)}
+  .seg-digit i.c{clip-path:polygon(100% 53.33%,100% 93.33%,87.5% 100%,75% 93.33%,75% 53.33%,87.5% 46.67%)}
+  .seg-digit i.d{clip-path:polygon(25% 100%,75% 100%,87.5% 93.33%,75% 86.67%,25% 86.67%,12.5% 93.33%)}
+  .seg-digit i.e{clip-path:polygon(0% 53.33%,12.5% 46.67%,25% 53.33%,25% 93.33%,12.5% 100%,0% 93.33%)}
+  .seg-digit i.f{clip-path:polygon(0% 6.67%,12.5% 0%,25% 6.67%,25% 46.67%,12.5% 53.33%,0% 46.67%)}
+  .seg-digit i.g{clip-path:polygon(25% 46.67%,75% 46.67%,87.5% 53.33%,75% 60%,25% 60%,12.5% 53.33%)}
+  .seg-colon{position:absolute;display:flex;flex-direction:column;gap:30px}
+  .seg-colon b{width:10px;height:10px;border-radius:50%;background:#00ff41;box-shadow:0 0 8px rgba(0,255,65,.9);display:block}
+  .seg-period{position:absolute;left:440px;top:0;width:40px;height:120px}
+  .seg-period span{position:absolute;left:0;font-size:14px;font-weight:700;font-family:monospace;color:#002b0d;letter-spacing:1px}
+  .seg-period span:first-child{top:33px}
+  .seg-period span:last-child{top:68px}
   .seg-period span.on{color:#00ff41;text-shadow:0 0 8px rgba(0,255,65,.85)}
+  @media (max-width:480px){.seg-clock{width:180px;height:45px;--s:0.375}}
   .cta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
   .btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 26px;border-radius:999px;border:1px solid rgba(0,255,136,.3);color:var(--green);font-size:.82rem;letter-spacing:1.2px;text-decoration:none;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -14px 26px rgba(0,255,136,.10),0 10px 30px rgba(0,0,0,.5);transition:color .25s,border-color .25s,box-shadow .25s,transform .25s;overflow:hidden}
   .btn::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-42%;width:62%;height:125%;transform:translateX(-50%);border-radius:999px;background:radial-gradient(closest-side,rgba(0,255,136,.95),rgba(0,255,136,0));filter:blur(16px);opacity:.7;transition:width .45s ease,opacity .45s ease}
@@ -246,7 +247,7 @@
     .cta{flex-direction:column;align-items:stretch;width:100%}
     .btn{width:100%}
   }
-  @media (max-width:480px){.hero-inner{gap:16px}.avatar{width:min(52vw,190px)}.role{font-size:.8rem}.seg-clock{width:180px}}
+  @media (max-width:480px){.hero-inner{gap:16px}.avatar{width:min(52vw,190px)}.role{font-size:.8rem}.seg-clock{width:180px;padding:5px 6px}}
   .card{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px;transition:border-color .2s,box-shadow .2s}
   .card:hover{border-color:var(--green)}
   .card h3{font-size:.95rem;letter-spacing:.5px;overflow-wrap:anywhere}
@@ -485,8 +486,7 @@
           <div class="stat"><b>10+</b>global buyer programs</div>
         </div>
         <div class="clock">
-          <img class="svg-clock" id="liveClock" src="https://live-clock.tanzir-ahmed.workers.dev/" alt="Live Dhaka digital clock" width="480" height="120" decoding="async">
-          <div class="seg-clock" id="segClock" aria-hidden="true" hidden></div>
+          <div class="seg-clock" id="segClock" role="img" aria-label="Live Dhaka digital clock"></div>
           <span id="dhaka-time" class="sr-only">--:--:-- --</span>
           <small>DHAKA · BST · UTC+06:00</small>
         </div>
@@ -689,7 +689,7 @@
         </ul>
         <p class="contact-note"><b>Prefer email?</b> Write to <b>tanzir.iu@gmail.com</b> — I usually reply within a day. The form here lands in the same inbox.</p>
         <div class="visitors">
-          <a class="flag-link" id="flag-link" href="https://liveflagcounter.com/stats/6phPkab6" target="_blank" rel="noopener noreferrer"><img id="live-flag-badge" src="https://liveflagcounter.com/c/6phPkab6-1x.png" alt="Live flag counter — total views and visitor countries" decoding="async"></a>
+          <a class="flag-link" id="flag-link" href="https://liveflagcounter.com/stats/6phPkab6" target="_blank" rel="noopener noreferrer"><img id="live-flag-badge" loading="lazy" decoding="async" src="https://liveflagcounter.com/c/6phPkab6-1x.png" alt="Live flag counter — total views and visitor countries" decoding="async"></a>
         </div>
       </aside>
       <form id="contact-form" class="contact-form" action="https://formsubmit.co/ajax/tanzir.iu@gmail.com" method="POST" novalidate>
@@ -909,7 +909,10 @@
       const now = performance.now();
       if (now - lastEmit > 14){ emit(mx, my, 4); lastEmit = now; }
     }, { passive: true });
-    function frame(){
+    let lastFrame = 0;
+    function frame(t){
+      if (t - lastFrame < 32) return;
+      lastFrame = t;
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
       if (Math.random() < 0.3 && parts.length < 320) emit(mx, my, 1);
@@ -1118,14 +1121,14 @@
     if (lfBadge.complete && lfBadge.naturalWidth === 0) swapToWorker();
   }
 
-  // Live Dhaka clock — pure HTML/CSS seven-segment LED (no SVG, no network, permanent)
+  // Live Dhaka clock - faithful LED face, pure HTML/CSS, no SVG, no network, permanent
   const dhakaTime = document.getElementById("dhaka-time");
   const dhakaFmt = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Dhaka",
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
   });
   const DIGIT_SEGS = {
-    "0":"abcdef", "1":"bc", "2":"abged", "3":"abgcd", "4":"fgbc",
+    "0":"abcefd", "1":"bc", "2":"abged", "3":"abgcd", "4":"fgbc",
     "5":"afgcd", "6":"afgecd", "7":"abc", "8":"abcdefg", "9":"abfgcd"
   };
   const SEG_ORDER = ["a","b","c","d","e","f","g"];
@@ -1133,31 +1136,41 @@
   const digitEls = [];
   let amEl = null, pmEl = null;
   if (segRoot) {
+    const inner = document.createElement("div");
+    inner.className = "seg-clock-inner";
+    segRoot.appendChild(inner);
+    const digitX = [10, 70, 160, 220, 310, 370];
     for (let i = 0; i < 6; i++) {
       if (i === 2 || i === 4) {
-        const colon = document.createElement("span");
+        const colon = document.createElement("div");
         colon.className = "seg-colon";
+        colon.style.left = (i === 2 ? 130 : 280) + "px";
+        colon.style.top = "30px";
         colon.innerHTML = "<b></b><b></b>";
-        segRoot.appendChild(colon);
+        inner.appendChild(colon);
       }
-      const digit = document.createElement("span");
+      const digit = document.createElement("div");
       digit.className = "seg-digit";
+      digit.style.left = (digitX[i] + 6) + "px";
+      digit.style.top = "16px";
       SEG_ORDER.forEach(s => {
         const seg = document.createElement("i");
         seg.className = s;
+        seg.dataset.seg = s;
         digit.appendChild(seg);
       });
-      segRoot.appendChild(digit);
+      inner.appendChild(digit);
       digitEls.push(digit);
     }
-    const period = document.createElement("span");
+    const period = document.createElement("div");
     period.className = "seg-period";
     amEl = document.createElement("span"); amEl.textContent = "AM";
     pmEl = document.createElement("span"); pmEl.textContent = "PM";
     period.appendChild(amEl); period.appendChild(pmEl);
-    segRoot.appendChild(period);
+    inner.appendChild(period);
   }
   function tick() {
+    if (document.hidden) return;
     const parts = dhakaFmt.formatToParts(new Date());
     const get = t => (parts.find(p => p.type === t) || {}).value || "";
     const h = get("hour").padStart(2, "0"), m = get("minute"), s = get("second");
@@ -1166,24 +1179,14 @@
     const chars = (h + m + s).split("");
     digitEls.forEach((digit, i) => {
       const map = DIGIT_SEGS[chars[i]] || "";
-      digit.querySelectorAll("i").forEach(seg => seg.classList.toggle("on", map.indexOf(seg.className) !== -1));
+      digit.querySelectorAll("i").forEach(seg => seg.classList.toggle("on", map.indexOf(seg.dataset.seg) !== -1));
     });
     if (amEl) amEl.classList.toggle("on", period === "AM");
     if (pmEl) pmEl.classList.toggle("on", period === "PM");
   }
   tick();
   setInterval(tick, 1000);
-
-  // Fallback swap: worker SVG clock on top, CSS seg-clock if the worker image fails.
-  const liveClock = document.getElementById("liveClock");
-  if (liveClock && segRoot) {
-    segRoot.style.display = "none";
-    liveClock.addEventListener("error", () => {
-      segRoot.style.display = "";
-      liveClock.style.display = "none";
-      tick();
-    }, { once: true });
-  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 </script>
 </body>
 </html>
