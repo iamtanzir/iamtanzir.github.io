@@ -370,7 +370,12 @@
   .page-glow{position:fixed;top:0;left:0;width:560px;height:560px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(closest-side, rgba(255,105,35,.13), transparent 70%);transform:translate(-200px,-200px);will-change:transform}
   body.cursor-ready .cursor-dot,body.cursor-ready .cursor-ring{opacity:1}
   body.cursor-ready,body.cursor-ready *{cursor:none !important}
-  body.cursor-ready .cursor-ring.hot{border-color:#ffd24a;box-shadow:0 0 32px rgba(255,170,50,.6),inset 0 0 20px rgba(255,140,40,.45)}
+  /* text fields keep the native I-beam (custom dot would hide the caret point) */
+  body.cursor-ready.cursor-text input,body.cursor-ready.cursor-text textarea,body.cursor-ready.cursor-text [contenteditable]{cursor:text !important}
+  body.cursor-ready.cursor-text select{cursor:pointer !important}
+  body.cursor-ready.cursor-text .cursor-dot,body.cursor-ready.cursor-text .cursor-ring{opacity:0}
+  /* .hot is driven by JS ring scale (cursorLoop): the ringFlame animation
+     overrides border-color/box-shadow, so a .hot rule for those never applies */
 
   @media (max-width:900px){.radar,.dust{display:none}}
   .intro-lead{color:var(--muted);max-width:none;text-wrap:pretty}
@@ -416,7 +421,8 @@
   .tilt > *{position:relative;z-index:0}
 
   @media (hover:none), (pointer:coarse){
-    .cursor-dot,.cursor-ring,.fire-fx,.page-glow{display:none}
+    /* custom cursor + glow are mouse-only; fire embers follow touch too */
+    .cursor-dot,.cursor-ring,.page-glow{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     .reveal{opacity:1;transform:none;transition:none}
@@ -803,22 +809,26 @@
   // ===== Matrix rain (TANZIR palette) + Fire cursor =====
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-  const coarsePointer = window.matchMedia("(hover:none), (pointer:coarse)").matches;
 
   // ---------- Unified animation ticker: one rAF for all effects, auto-paused when the tab is hidden ----------
   const rafTasks = [];
   // Never cache visibility: read the live state every frame so a stale
   // initial value can never freeze the animations (cursor, fire, matrix).
+  let rafId = null;
   function tickAll(t){
-    requestAnimationFrame(tickAll);
+    rafId = requestAnimationFrame(tickAll);
     for (let i = 0; i < rafTasks.length; i++){
-      try { rafTasks[i](t); } catch(e){ window.__tickErr = (window.__tickErr||'') + e.message + ';'; }
+      try { rafTasks[i](t); } catch(e){ /* one broken effect must not freeze the others */ }
     }
   }
-  requestAnimationFrame(tickAll);
-  document.addEventListener("visibilitychange", () => { /* live check in tickAll handles it */ });
-  window.addEventListener("focus", () => requestAnimationFrame(tickAll));
-  window.addEventListener("pageshow", () => requestAnimationFrame(tickAll));
+  rafId = requestAnimationFrame(tickAll);
+  // bfcache restore: cancel the pending frame before rescheduling so the
+  // loop stays single. (A bare extra requestAnimationFrame here would spawn
+  // a second self-perpetuating loop on every focus/pageshow.)
+  window.addEventListener("pageshow", () => {
+    if (rafId != null) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tickAll);
+  });
 
   // Reusable ember sprite — replaces hundreds of per-frame radial gradients with one cached drawImage
   const emberSprite = (function(){
@@ -893,7 +903,7 @@
     window.addEventListener("resize", resize);
     resize();
     const parts = [];
-    let mx = -200, my = -200, lastEmit = 0;
+    let mx = -200, my = -200, lastEmit = 0, hasPointer = false;
     function emit(x, y, n){
       for (let i = 0; i < n; i++){
         if (parts.length > 320) parts.shift();
@@ -910,18 +920,21 @@
       }
     }
     function pointerMove(x, y){
+      hasPointer = true;
       mx = x; my = y;
       const now = performance.now();
       if (now - lastEmit > 14){ emit(mx, my, 4); lastEmit = now; }
     }
-    document.addEventListener("mousemove", e => pointerMove(e.clientX, e.clientY), { passive: true });
-    document.addEventListener("touchmove", e => {
-      if (e.touches && e.touches.length){ pointerMove(e.touches[0].clientX, e.touches[0].clientY); }
-    }, { passive: true });
+    document.addEventListener("pointermove", e => pointerMove(e.clientX, e.clientY), { passive: true });
+    document.addEventListener("pointerdown", e => pointerMove(e.clientX, e.clientY), { passive: true });
+    // Touch/pen lift or pointer leaving the window: stop spawning ghost embers at the stale point
+    document.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") hasPointer = false; }, { passive: true });
+    document.addEventListener("pointercancel", () => { hasPointer = false; }, { passive: true });
+    document.addEventListener("mouseout", e => { if (!e.relatedTarget) hasPointer = false; });
     function frame(){
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
-      if (Math.random() < 0.3 && parts.length < 320) emit(mx, my, 1);
+      if (hasPointer && Math.random() < 0.3 && parts.length < 320) emit(mx, my, 1);
       for (let i = parts.length - 1; i >= 0; i--){
         const p = parts[i];
         p.x += p.vx; p.y += p.vy; p.vy -= 0.018; p.vx *= 0.985;
@@ -941,22 +954,49 @@
     const dot = document.getElementById("cursorDot");
     const ring = document.getElementById("cursorRing");
     const glow = document.getElementById("pageGlow");
-    let mx = -100, my = -100, rx = -100, ry = -100;
-    const HOT = "a,button,input,textarea,select,option,label,.hamburger,.cert-item-head,.skill,.tag2,.quick-card,.btn";
-    document.addEventListener("mousemove", e => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = "translate(" + mx + "px," + my + "px) translate(-50%,-50%)";
-      if (glow) glow.style.transform = "translate(" + (mx - 280) + "px," + (my - 280) + "px)";
-      ring.classList.toggle("hot", !!(e.target.closest && e.target.closest(HOT)));
-    }, { passive: true });
-    document.addEventListener("mouseleave", () => document.body.classList.remove("cursor-ready"));
-    document.addEventListener("mouseenter", () => document.body.classList.add("cursor-ready"));
-    document.body.classList.add("cursor-ready");
-    const cursorLoop = function(){
-      rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
-      ring.style.transform = "translate(" + rx + "px," + ry + "px) translate(-50%,-50%)";
-    };
-    rafTasks.push(cursorLoop);
+    if (dot && ring) {
+      let mx = -100, my = -100, rx = -100, ry = -100;
+      let cursorIn = false, hot = false, pressed = false, ringScale = 1;
+      const HOT = "a,button,input,textarea,select,option,label,.hamburger,.cert-item-head,.skill,.tag2,.quick-card,.btn";
+      const TEXT = "input,textarea,select,[contenteditable]";
+      const hideCursor = () => {
+        cursorIn = false; hot = false; pressed = false;
+        ring.classList.remove("hot");
+        document.body.classList.remove("cursor-ready");
+        document.body.classList.remove("cursor-text");
+      };
+      document.addEventListener("mousemove", e => {
+        mx = e.clientX; my = e.clientY;
+        if (!cursorIn) {
+          // First sighting (page load / re-entering the window): snap to the
+          // pointer instead of flying in from the stale -100,-100 start point.
+          // (mouseenter on document is unreliable; mousemove always fires inside.)
+          cursorIn = true; rx = mx; ry = my; ringScale = 1;
+          document.body.classList.add("cursor-ready");
+          ring.style.transform = "translate(" + rx + "px," + ry + "px) translate(-50%,-50%) scale(1)";
+        }
+        dot.style.transform = "translate(" + mx + "px," + my + "px) translate(-50%,-50%)";
+        if (glow) glow.style.transform = "translate(" + (mx - 280) + "px," + (my - 280) + "px)";
+        const t = e.target;
+        hot = !!(t && t.closest && t.closest(HOT));
+        ring.classList.toggle("hot", hot);
+        document.body.classList.toggle("cursor-text", !!(t && t.closest && t.closest(TEXT)));
+      }, { passive: true });
+      document.addEventListener("mousedown", e => { if (e.button === 0) pressed = true; });
+      document.addEventListener("mouseup", e => { if (e.button === 0) pressed = false; });
+      // mouseout to null = pointer left the window (mouseleave on document is unreliable)
+      document.addEventListener("mouseout", e => { if (!e.relatedTarget) hideCursor(); });
+      document.addEventListener("mouseleave", hideCursor);
+      window.addEventListener("blur", hideCursor);
+      const cursorLoop = function(){
+        if (!cursorIn) return;
+        rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
+        const target = (hot ? 1.35 : 1) * (pressed ? 0.85 : 1);
+        ringScale += (target - ringScale) * 0.2;
+        ring.style.transform = "translate(" + rx + "px," + ry + "px) translate(-50%,-50%) scale(" + ringScale.toFixed(3) + ")";
+      };
+      rafTasks.push(cursorLoop);
+    }
   }
 
   // ===== Scroll reveal + card tilt (pure JS, no libraries) =====
@@ -984,6 +1024,17 @@
       el.classList.add("tilt");
       el.addEventListener("mousemove", e => {
         const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        // Settle flat while aiming at a link/button inside the card so the
+        // click target does not move under the pointer.
+        if (e.target.closest && e.target.closest("a,button,input,textarea,select,[contenteditable]")) {
+          if (el.style.transform) {
+            el.style.transition = "transform .3s ease, box-shadow .3s ease";
+            el.style.transform = "";
+            el.style.boxShadow = "";
+          }
+          return;
+        }
         const px = (e.clientX - r.left) / r.width;
         const py = (e.clientY - r.top) / r.height;
         const maxR = r.width < 520 ? 7 : 12;
@@ -994,7 +1045,7 @@
         el.style.boxShadow = `${(-ry * 1.4).toFixed(1)}px ${(rx * -1.4 + 12).toFixed(1)}px 32px rgba(0,0,0,.5), 0 0 26px rgba(0,255,136,.15)`;
         el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
         el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
-      });
+      }, { passive: true });
       el.addEventListener("mouseleave", () => {
         el.style.transition = "transform .5s cubic-bezier(.2,1.5,.35,1), box-shadow .5s ease";
         el.style.transform = "";
