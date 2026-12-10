@@ -925,7 +925,7 @@
       ctx.lineCap = "round";
       for (let i = 0; i < stars.length; i++){
         const s = stars[i];
-        if (!reduceMotion) s.z -= 0.0065 * dt;
+        if (!reduceMotion) s.z -= 0.0019 * dt;
         if (s.z <= 0.03) {
           if (!reduceMotion) stars[i] = newStar(false);
           continue;
