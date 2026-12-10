@@ -763,10 +763,9 @@
 </footer>
 
 <script>
-  // Always land at the top on load/reload: disable Chrome scroll restoration,
-  // which otherwise restores the previous scroll position after route()'s
-  // scroll-to-top has run (hero stays cut off after reload).
-  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  // Browser-default scroll restoration (per owner's request): reload and
+  // back/forward return to the previous scroll position instead of the top.
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "auto"; } catch (e) {}
   const certs = [
     {title:"Foundations of Cybersecurity", issuer:"Google / Coursera", date:"May 5, 2026", img:"assets/certificates/foundations-of-cybersecurity-google-coursera-umhai29eedb3.jpg", url:"https://coursera.org/verify/UMHAI29EEDB3", verify:true},
     {title:"Online Safety", issuer:"Grameenphone Academy", date:"Sep 16, 2025", img:"assets/certificates/certificate-online-safety.jpg", url:"assets/certificates/certificate-online-safety.jpg", verify:false},
@@ -950,6 +949,7 @@
       for (let i = 0; i < count; i++) stars.push(newStar(true));
     }
     function draw(t){
+      if (!reduceMotion && t - lastT < 33) return; // ~30fps is plenty for the slow drift
       const dt = lastT ? Math.min(3, Math.max(0, (t - lastT) / 16.7)) : 1;
       lastT = t;
       const cx = W / 2, cy = H * 0.45;
@@ -1016,6 +1016,7 @@
   // empty and the rest of the site (matrix, fire, clock) is unaffected.
   // The ship/rocket appear only AFTER the orbit-video cameo ends
   // (see showShips below), never during the cameo itself.
+  const aeroAnims = [];
   if (!reduceMotion) {
     const loadAero = () => {
       if (!window.lottie) return;
@@ -1023,7 +1024,8 @@
         const el = document.getElementById(id);
         if (!el) return;
         try {
-          window.lottie.loadAnimation({ container: el, renderer: "svg", loop: true, autoplay: true, path: url });
+          const anim = window.lottie.loadAnimation({ container: el, renderer: "svg", loop: true, autoplay: false, path: url });
+          if (anim) aeroAnims.push(anim);
         } catch (e) { /* stay silent: purely decorative */ }
       };
       prep("shipLottie", "assets/aerospace/space-shuttle.json");
@@ -1054,6 +1056,7 @@
       let shipTimer = 0;
       const hideShips = () => {
         document.querySelectorAll(".ship.on-me,.rocket.on-me").forEach(el => el.classList.remove("on-me"));
+        aeroAnims.forEach(a => { try { a.pause(); } catch (e) {} });
         scheduleAero();
       };
       const showShips = () => {
@@ -1064,6 +1067,7 @@
           el.style.animation = "";
           el.classList.add("on-me");
         });
+        aeroAnims.forEach(a => { try { a.play(); } catch (e) {} });
         window.clearTimeout(shipTimer);
         shipTimer = window.setTimeout(hideShips, 15000);
       };
@@ -1177,7 +1181,7 @@
     const dot = document.getElementById("cursorDot");
     const glow = document.getElementById("pageGlow");
     if (dot) {
-      let cursorIn = false;
+      let cursorIn = false, glowX = -200, glowY = -200, glowDirty = false;
       const TEXT = "input,textarea,select,[contenteditable]";
       const hideCursor = () => {
         cursorIn = false;
@@ -1192,7 +1196,7 @@
           document.body.classList.add("cursor-ready");
         }
         dot.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-50%)";
-        if (glow) glow.style.transform = "translate(" + (e.clientX - 280) + "px," + (e.clientY - 280) + "px)";
+        glowX = e.clientX; glowY = e.clientY; glowDirty = true;
         const t = e.target;
         document.body.classList.toggle("cursor-text", !!(t && t.closest && t.closest(TEXT)));
       }, { passive: true });
@@ -1200,6 +1204,13 @@
       document.addEventListener("mouseout", e => { if (!e.relatedTarget) hideCursor(); });
       document.addEventListener("mouseleave", hideCursor);
       window.addEventListener("blur", hideCursor);
+      if (glow) {
+        rafTasks.push(() => {
+          if (!glowDirty) return;
+          glowDirty = false;
+          glow.style.transform = "translate(" + (glowX - 280) + "px," + (glowY - 280) + "px)";
+        });
+      }
     }
   }
 
