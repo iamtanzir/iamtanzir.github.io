@@ -338,9 +338,9 @@
   .comet{position:fixed;top:9%;left:76%;width:140px;height:2px;border-radius:2px;opacity:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.9),rgba(190,225,255,.3) 45%,transparent 78%);transform:rotate(-32deg);animation:cometFall 34s linear infinite;animation-delay:6s}
   .comet::after{content:"";position:absolute;left:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.75)}
   @keyframes cometFall{0%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}1.5%{opacity:.9}5%{opacity:0;transform:translate3d(-30vw,18vh,0) rotate(-32deg)}100%{opacity:0;transform:translate3d(-30vw,18vh,0) rotate(-32deg)}}
-  .ship{position:fixed;left:0;top:14%;width:48px;height:15px;opacity:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(190,225,255,.85),rgba(120,160,220,.35) 60%,transparent);clip-path:polygon(0 55%,18% 18%,78% 30%,100% 50%,78% 70%,18% 82%);animation:shipFly 42s linear infinite;animation-delay:3s}
+  .ship{position:fixed;left:0;top:12%;width:104px;height:76px;opacity:0;z-index:1;pointer-events:none;animation:shipFly 42s linear infinite;animation-delay:3s}
   @keyframes shipFly{0%{opacity:0;transform:translate3d(-6vw,0,0) rotate(-3deg)}4%{opacity:.5}48%{opacity:.5}52%,100%{opacity:0;transform:translate3d(108vw,9vh,0) rotate(-3deg)}}
-  .rocket{position:fixed;left:7%;bottom:-40px;width:16px;height:34px;opacity:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#ff5a4d 0%,#e8eef7 30%,#9fb4cc 78%,#5f748f 100%);clip-path:polygon(50% 0,79% 24%,84% 62%,100% 82%,72% 78%,72% 100%,28% 100%,28% 78%,0 82%,16% 62%,21% 24%);animation:rocketLaunch 30s linear infinite;animation-delay:10s}
+  .rocket{position:fixed;left:6%;bottom:-70px;width:62px;height:62px;opacity:0;z-index:1;pointer-events:none;animation:rocketLaunch 30s linear infinite;animation-delay:10s}
   @keyframes rocketLaunch{0%{opacity:0;transform:translate3d(0,0,0)}2%{opacity:.55}14%{opacity:.55;transform:translate3d(4vw,-72vh,0)}18%,100%{opacity:0;transform:translate3d(4vw,-72vh,0)}}
   .ship-frame{position:fixed;inset:12px;border:1px solid rgba(140,200,255,.10);border-radius:14px;z-index:1;pointer-events:none}
   .ship-frame i{position:absolute;width:5px;height:5px;border-radius:50%;background:#5eead4;box-shadow:0 0 7px rgba(94,234,212,.9);animation:shipBlink 3.4s ease-in-out infinite}
@@ -453,6 +453,7 @@
     .cursor-dot,.fire-fx,.page-glow{display:none}
   }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js" defer></script>
 </head>
 <body>
 
@@ -461,8 +462,9 @@
 <canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
 <div class="scrim" aria-hidden="true"></div>
 <div class="comet" aria-hidden="true"></div>
-<div class="ship" aria-hidden="true"></div>
-<div class="rocket" aria-hidden="true"></div>
+<!-- Aerospace Lottie animations via IconScout free assets (space shuttle 4282487, rocket 12152493) -->
+<div class="ship" id="shipLottie" aria-hidden="true"></div>
+<div class="rocket" id="rocketLottie" aria-hidden="true"></div>
 <div class="ship-frame" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="page-glow" id="pageGlow" aria-hidden="true"></div>
 <canvas class="fire-fx" id="fireFx" aria-hidden="true"></canvas>
@@ -996,6 +998,26 @@
     resize();
     if (!reduceMotion) rafTasks.push(draw);
   })();
+
+  // ---------- Aerospace Lottie (IconScout free JSON, self-hosted) ----------
+  // Decorative only: if the player CDN is unreachable the containers stay
+  // empty and the rest of the site (matrix, fire, clock) is unaffected.
+  if (!reduceMotion) {
+    const loadAero = () => {
+      if (!window.lottie) return;
+      const prep = (id, url) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        try {
+          window.lottie.loadAnimation({ container: el, renderer: "svg", loop: true, autoplay: true, path: url });
+        } catch (e) { /* stay silent: purely decorative */ }
+      };
+      prep("shipLottie", "assets/aerospace/space-shuttle.json");
+      prep("rocketLottie", "assets/aerospace/rocket.json");
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadAero);
+    else loadAero();
+  }
 
   // ---------- Fire embers emitted by the pointer ----------
   (function fireFx(){
