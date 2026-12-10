@@ -116,7 +116,7 @@
   .wrap{width:100%;max-width:none;margin:0 auto;padding:0 var(--gutter)}
 
   /* header */
-  header{position:sticky;top:0;background:rgba(0,0,0,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:10}
+  header{position:sticky;top:0;background:rgba(0,0,0,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:10;transition:opacity 1s ease}
   .nav{display:flex;justify-content:space-between;align-items:center;height:56px}
   .nav .logo{display:inline-flex;align-items:center;font-weight:700;color:var(--green);letter-spacing:2px;text-decoration:none;border:1px solid var(--green-dim);padding:2px 14px;border-radius:999px;font-size:.8rem;transition:border-color .2s,box-shadow .2s}
   .nav .logo:hover{color:#fff;border-color:var(--green);box-shadow:0 0 18px rgba(0,255,136,.25);text-decoration:none}
@@ -164,7 +164,7 @@
   @keyframes sheenText{0%{background-position:0% 50%}100%{background-position:-220% 50%}}
   .role{margin-top:6px;color:var(--muted);font-size:1.05rem}
   .clock{margin-top:10px;transition:opacity 1s ease}
-  body.video-playing .matrix-bg,body.video-playing .starfield,body.video-playing .clock{opacity:0 !important}
+  body.video-playing .matrix-bg,body.video-playing .starfield,body.video-playing .clock,body.video-playing header,body.video-playing main,body.video-playing footer{opacity:0 !important}
   .clock small{color:var(--muted);font-size:.72rem;letter-spacing:2px;display:block;margin-top:6px}
   /* LED clock - faithful reproduction of the reference face, pure HTML/CSS, no SVG, no network */
   .seg-clock{position:relative;width:220px;height:55px;overflow:hidden;border:1px solid rgba(0,255,65,.22);border-radius:4px;background:#001a08;box-shadow:0 0 24px rgba(0,255,65,.12);contain:layout paint style;--s:0.458333}
@@ -324,8 +324,8 @@
   .edu-meta{color:var(--muted);font-size:.7rem;margin-top:6px;line-height:1.6}
   .edu-meta a{color:var(--green);font-size:.68rem;letter-spacing:1px}
 
-  main{width:100%;position:relative;z-index:1}
-  footer{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 0;color:var(--muted);font-size:.8rem;text-align:center;flex-shrink:0;position:relative;z-index:1}
+  main{width:100%;position:relative;z-index:1;transition:opacity 1s ease}
+  footer{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 0;color:var(--muted);font-size:.8rem;text-align:center;flex-shrink:0;position:relative;z-index:1;transition:opacity 1s ease}
   .heart{display:inline-block;animation:heartbeat 1.15s ease-in-out infinite;transform-origin:center;filter:drop-shadow(0 0 6px rgba(255,77,141,.65))}
   @keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.38)}28%{transform:scale(1)}42%{transform:scale(1.28)}56%{transform:scale(1)}}
   /* ===== PORTOFOLIO EFFECTS (pure CSS/JS, no libraries) ===== */
