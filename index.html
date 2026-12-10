@@ -856,6 +856,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fontSize = W < 640 ? 10 : 11;
       ctx.font = fontSize + "px 'JetBrains Mono','Cascadia Code',Consolas,monospace";
@@ -898,6 +899,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", resize);
