@@ -763,6 +763,10 @@
 </footer>
 
 <script>
+  // Always land at the top on load/reload: disable Chrome scroll restoration,
+  // which otherwise restores the previous scroll position after route()'s
+  // scroll-to-top has run (hero stays cut off after reload).
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
   const certs = [
     {title:"Foundations of Cybersecurity", issuer:"Google / Coursera", date:"May 5, 2026", img:"assets/certificates/foundations-of-cybersecurity-google-coursera-umhai29eedb3.jpg", url:"https://coursera.org/verify/UMHAI29EEDB3", verify:true},
     {title:"Online Safety", issuer:"Grameenphone Academy", date:"Sep 16, 2025", img:"assets/certificates/certificate-online-safety.jpg", url:"assets/certificates/certificate-online-safety.jpg", verify:false},
