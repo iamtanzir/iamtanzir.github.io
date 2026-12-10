@@ -333,7 +333,7 @@
   .scrim{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.92) 0%, rgba(0,0,0,.88) 42%, rgba(0,0,0,.68) 65%, rgba(0,0,0,.30) 84%, rgba(0,0,0,.10) 100%)}
   /* Emerge-style starfield: ambient background layer that sits with the
      matrix rain (matrix, fire and clock are untouched) */
-  .starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .starfield{position:fixed;inset:0;z-index:1;pointer-events:none}
   .fire-fx{position:fixed;inset:0;z-index:90;pointer-events:none}
 
   /* radar rings behind hero */
@@ -938,7 +938,7 @@
         }
         const depth = 1 - s.z; // 0 = far at the vanishing point, ~1 = passing the viewer
         const tw = reduceMotion ? 0.8 : 0.75 + 0.25 * Math.sin(t * 0.002 + s.tw);
-        const a = Math.min(1, (0.18 + 0.82 * depth) * tw);
+        const a = Math.min(1, (0.30 + 0.70 * depth) * tw);
         const r = 0.4 + depth * 1.7;
         if (reduceMotion || depth < 0.25) {
           ctx.fillStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
