@@ -925,8 +925,7 @@
       ctx.lineCap = "round";
       for (let i = 0; i < stars.length; i++){
         const s = stars[i];
-        const prevZ = s.z;
-        if (!reduceMotion) s.z -= 0.004 * dt;
+        if (!reduceMotion) s.z -= 0.0065 * dt;
         if (s.z <= 0.03) {
           if (!reduceMotion) stars[i] = newStar(false);
           continue;
@@ -947,8 +946,9 @@
           ctx.arc(sx, sy, r, 0, 6.2832);
           ctx.fill();
         } else {
-          const px = cx + s.x * scaleX / prevZ;
-          const py = cy + s.y * scaleY / prevZ;
+          const tz = Math.min(1, s.z + 0.035);
+          const px = cx + s.x * scaleX / tz;
+          const py = cy + s.y * scaleY / tz;
           ctx.strokeStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
           ctx.lineWidth = r;
           ctx.beginPath();
