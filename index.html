@@ -331,17 +331,9 @@
   /* ===== MATRIX RAIN (TANZIR palette) + FIRE CURSOR + RADAR ===== */
   .matrix-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
   .scrim{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.92) 0%, rgba(0,0,0,.88) 42%, rgba(0,0,0,.68) 65%, rgba(0,0,0,.30) 84%, rgba(0,0,0,.10) 100%)}
-  /* Emerge-style starfield + shooting meteors: ambient background layer that
-     sits with the matrix rain (matrix, fire and clock are untouched) */
+  /* Emerge-style starfield: ambient background layer that sits with the
+     matrix rain (matrix, fire and clock are untouched) */
   .starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
-  .meteors{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-  .meteor{position:absolute;width:170px;height:2px;border-radius:2px;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(190,225,255,.35) 45%,transparent 78%);transform:rotate(-32deg);animation:emergeMeteor 13s linear infinite}
-  .meteor::after{content:"";position:absolute;left:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.8)}
-  .meteor.m1{top:10%;left:72%;animation-duration:13s;animation-delay:1s}
-  .meteor.m2{top:22%;left:86%;animation-duration:17s;animation-delay:5s}
-  .meteor.m3{top:6%;left:54%;animation-duration:11s;animation-delay:8s}
-  .meteor.m4{top:30%;left:92%;animation-duration:15s;animation-delay:12s}
-  @keyframes emergeMeteor{0%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}3%{opacity:1}14%{opacity:0;transform:translate3d(-36vw,22vh,0) rotate(-32deg)}100%{opacity:0;transform:translate3d(-36vw,22vh,0) rotate(-32deg)}}
   .fire-fx{position:fixed;inset:0;z-index:90;pointer-events:none}
 
   /* radar rings behind hero */
@@ -441,7 +433,7 @@
     .btn,.btn:hover,.btn:focus-visible{transform:none;transition:color .2s,border-color .2s}
     body::after{background:none}
     body{animation:none}
-    .matrix-bg,.fire-fx,.radar,.dust,.meteors{display:none}
+    .matrix-bg,.fire-fx,.radar,.dust{display:none}
     .avatar-wrap::before,.avatar-wrap::after{animation:none}
     .cursor-dot,.fire-fx,.page-glow{display:none}
   }
@@ -453,7 +445,6 @@
 <canvas class="matrix-bg" id="matrixBg" aria-hidden="true"></canvas>
 <canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
 <div class="scrim" aria-hidden="true"></div>
-<div class="meteors" aria-hidden="true"><span class="meteor m1"></span><span class="meteor m2"></span><span class="meteor m3"></span><span class="meteor m4"></span></div>
 <div class="page-glow" id="pageGlow" aria-hidden="true"></div>
 <canvas class="fire-fx" id="fireFx" aria-hidden="true"></canvas>
 <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
