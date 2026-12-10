@@ -334,6 +334,7 @@
   /* Emerge-style starfield: ambient background layer that sits with the
      matrix rain (matrix, fire and clock are untouched) */
   .starfield{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .aero-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:.38;mix-blend-mode:screen;pointer-events:none}
   /* occasional comet, slow spacecraft pass, rare rocket + subtle cockpit frame */
   .comet{position:fixed;top:9%;left:76%;width:140px;height:2px;border-radius:2px;opacity:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.9),rgba(190,225,255,.3) 45%,transparent 78%);transform:rotate(-32deg);animation:cometFall 34s linear infinite;animation-delay:6s}
   .comet::after{content:"";position:absolute;left:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.75)}
@@ -447,7 +448,7 @@
     .btn,.btn:hover,.btn:focus-visible{transform:none;transition:color .2s,border-color .2s}
     body::after{background:none}
     body{animation:none}
-    .matrix-bg,.fire-fx,.radar,.dust,.comet,.ship,.rocket{display:none}
+    .matrix-bg,.fire-fx,.radar,.dust,.comet,.ship,.rocket,.aero-video{display:none}
     .ship-frame i{animation:none}
     .avatar-wrap::before,.avatar-wrap::after{animation:none}
     .cursor-dot,.fire-fx,.page-glow{display:none}
@@ -460,6 +461,8 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <canvas class="matrix-bg" id="matrixBg" aria-hidden="true"></canvas>
 <canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
+<!-- Aerospace background video via Pexels (free license): "Stunning Spacecraft Orbiting Earth with Sun Flare" -->
+<video class="aero-video" id="aeroVideo" muted loop playsinline preload="none" aria-hidden="true"></video>
 <div class="scrim" aria-hidden="true"></div>
 <div class="comet" aria-hidden="true"></div>
 <!-- Aerospace Lottie animations via IconScout free assets (space shuttle 4282487, rocket 12152493) -->
@@ -1017,6 +1020,27 @@
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadAero);
     else loadAero();
+  }
+
+  // ---------- Aerospace background video (Pexels, self-hosted; decorative) ----------
+  if (!reduceMotion) {
+    const aeroVideo = document.getElementById("aeroVideo");
+    const conn = navigator.connection || {};
+    if (aeroVideo && !conn.saveData) {
+      const startAero = () => {
+        if (aeroVideo.src) return;
+        aeroVideo.src = "assets/aerospace/galaxy.mp4";
+        const played = aeroVideo.play();
+        if (played && played.catch) played.catch(() => { /* decorative only */ });
+      };
+      if (document.readyState === "complete") startAero();
+      else window.addEventListener("load", startAero);
+      document.addEventListener("visibilitychange", () => {
+        if (!aeroVideo.src) return;
+        if (document.hidden) aeroVideo.pause();
+        else { const p = aeroVideo.play(); if (p && p.catch) p.catch(() => {}); }
+      });
+    }
   }
 
   // ---------- Fire embers emitted by the pointer ----------
