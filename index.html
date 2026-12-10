@@ -163,7 +163,8 @@
   h1 .accent{background:linear-gradient(110deg,#00ff88 20%,#8dffc8 36%,#00c96d 50%,#00ff88 66%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheenText 3.4s linear infinite}
   @keyframes sheenText{0%{background-position:0% 50%}100%{background-position:-220% 50%}}
   .role{margin-top:6px;color:var(--muted);font-size:1.05rem}
-  .clock{margin-top:10px}
+  .clock{margin-top:10px;transition:opacity 1s ease}
+  body.video-playing .matrix-bg,body.video-playing .starfield,body.video-playing .clock{opacity:0 !important}
   .clock small{color:var(--muted);font-size:.72rem;letter-spacing:2px;display:block;margin-top:6px}
   /* LED clock - faithful reproduction of the reference face, pure HTML/CSS, no SVG, no network */
   .seg-clock{position:relative;width:220px;height:55px;overflow:hidden;border:1px solid rgba(0,255,65,.22);border-radius:4px;background:#001a08;box-shadow:0 0 24px rgba(0,255,65,.12);contain:layout paint style;--s:0.458333}
@@ -329,13 +330,13 @@
   @keyframes heartbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.38)}28%{transform:scale(1)}42%{transform:scale(1.28)}56%{transform:scale(1)}}
   /* ===== PORTOFOLIO EFFECTS (pure CSS/JS, no libraries) ===== */
   /* ===== MATRIX RAIN (TANZIR palette) + FIRE CURSOR + RADAR ===== */
-  .matrix-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8}
+  .matrix-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;transition:opacity 1s ease}
   .scrim{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.92) 0%, rgba(0,0,0,.88) 42%, rgba(0,0,0,.68) 65%, rgba(0,0,0,.30) 84%, rgba(0,0,0,.10) 100%)}
   /* Emerge-style starfield: ambient background layer that sits with the
      matrix rain (matrix, fire and clock are untouched) */
-  .starfield{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .starfield{position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity 1s ease}
   .aero-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;filter:brightness(.52) saturate(.85);mix-blend-mode:screen;pointer-events:none;transition:opacity 1.4s ease}
-  .aero-video.on{opacity:.22}
+  .aero-video.on{opacity:.5}
   .ship{position:fixed;left:0;top:12%;width:104px;height:76px;opacity:0;z-index:1;pointer-events:none;transition:opacity 1.2s ease;animation:shipFly 16s linear infinite}
   .ship.on-me{opacity:.55}
   @keyframes shipFly{0%{transform:translate3d(-6vw,0,0) rotate(-3deg)}100%{transform:translate3d(108vw,9vh,0) rotate(-3deg)}}
@@ -1036,9 +1037,14 @@
     const conn = navigator.connection || {};
     if (aeroVideo && !conn.saveData) {
       let aeroTimer = 0;
+      // Cameo cycle: first after 5 min of visiting, then 1h, 2h, 1h, 2h, repeat.
+      const AERO_GAPS = [300000, 3600000, 7200000, 3600000, 7200000];
+      let aeroGapIdx = 0;
       const scheduleAero = () => {
         window.clearTimeout(aeroTimer);
-        aeroTimer = window.setTimeout(showAero, 40000);
+        const gap = AERO_GAPS[aeroGapIdx % AERO_GAPS.length];
+        aeroGapIdx++;
+        aeroTimer = window.setTimeout(showAero, gap);
       };
       // Spaceship/rocket appear only AFTER the video cameo ends, never during it.
       let shipTimer = 0;
@@ -1058,15 +1064,17 @@
         shipTimer = window.setTimeout(hideShips, 15000);
       };
       const showAero = () => {
-        if (document.hidden) { scheduleAero(); return; }
+        if (document.hidden) { window.clearTimeout(aeroTimer); aeroTimer = window.setTimeout(showAero, 60000); return; }
         if (!aeroVideo.src) aeroVideo.src = "assets/aerospace/galaxy.mp4";
         try { aeroVideo.currentTime = 0; } catch (e) {}
         aeroVideo.classList.add("on");
+        document.body.classList.add("video-playing");
         const played = aeroVideo.play();
-        if (played && played.catch) played.catch(() => { aeroVideo.classList.remove("on"); scheduleAero(); });
+        if (played && played.catch) played.catch(() => { aeroVideo.classList.remove("on"); document.body.classList.remove("video-playing"); scheduleAero(); });
       };
       aeroVideo.addEventListener("ended", () => {
         aeroVideo.classList.remove("on");
+        document.body.classList.remove("video-playing");
         window.clearTimeout(shipTimer);
         shipTimer = window.setTimeout(showShips, 1200);
       });
@@ -1077,8 +1085,8 @@
           if (p && p.catch) p.catch(() => {});
         }
       });
-      if (document.readyState === "complete") window.setTimeout(showAero, 6000);
-      else window.addEventListener("load", () => window.setTimeout(showAero, 6000));
+      if (document.readyState === "complete") scheduleAero();
+      else window.addEventListener("load", scheduleAero);
     }
   }
 
