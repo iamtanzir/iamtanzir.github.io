@@ -940,26 +940,10 @@
         const tw = reduceMotion ? 0.8 : 0.75 + 0.25 * Math.sin(t * 0.002 + s.tw);
         const a = Math.min(1, (0.30 + 0.70 * depth) * tw);
         const r = 0.4 + depth * 1.7;
-        if (reduceMotion || depth < 0.25) {
-          ctx.fillStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, 6.2832);
-          ctx.fill();
-        } else {
-          const tz = Math.min(1, s.z + 0.035);
-          const px = cx + s.x * scaleX / tz;
-          const py = cy + s.y * scaleY / tz;
-          ctx.strokeStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
-          ctx.lineWidth = r;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(sx, sy);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(" + s.c + "," + Math.min(1, a + 0.15).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(sx, sy, r * 0.7, 0, 6.2832);
-          ctx.fill();
-        }
+        ctx.fillStyle = "rgba(" + s.c + "," + a.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, 6.2832);
+        ctx.fill();
       }
     }
     function resize(){
