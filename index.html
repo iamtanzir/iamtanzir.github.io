@@ -903,19 +903,25 @@
     window.addEventListener("resize", resize);
     resize();
     const parts = [];
-    let mx = -200, my = -200, lastEmit = 0, hasPointer = false;
+    let mx = -200, my = -200, lastEmit = 0, hasPointer = false, lastMove = 0;
     function emit(x, y, n){
+      // Pointer held still: gentle embers that burn in place at the cursor.
+      // (Moving particles shoot upward at up to -3px/frame plus buoyancy, so
+      // with the old single velocity a stopped mouse was left with a detached
+      // cluster of embers floating far above it and no flame at the dot.)
+      const gentle = performance.now() - lastMove > 60;
       for (let i = 0; i < n; i++){
         if (parts.length > 320) parts.shift();
         parts.push({
-          x: x + (Math.random() - 0.5) * 16,
-          y: y + (Math.random() - 0.5) * 8,
-          vx: (Math.random() - 0.5) * 1.7,
-          vy: -(0.9 + Math.random() * 2.1),
-          r: 2.5 + Math.random() * 6.5,
+          gentle,
+          x: x + (Math.random() - 0.5) * (gentle ? 6 : 16),
+          y: y + (Math.random() - 0.5) * (gentle ? 3 : 8),
+          vx: (Math.random() - 0.5) * (gentle ? 0.35 : 1.7),
+          vy: gentle ? -(0.1 + Math.random() * 0.35) : -(0.7 + Math.random() * 1.6),
+          r: gentle ? 2 + Math.random() * 4 : 2.5 + Math.random() * 6.5,
           life: 1,
-          decay: 0.010 + Math.random() * 0.016,
-          hue: 10 + Math.random() * 35
+          decay: gentle ? 0.018 + Math.random() * 0.024 : 0.010 + Math.random() * 0.016,
+          buoy: gentle ? 0.002 : 0.014
         });
       }
     }
@@ -923,6 +929,7 @@
       hasPointer = true;
       mx = x; my = y;
       const now = performance.now();
+      lastMove = now;
       if (now - lastEmit > 14){ emit(mx, my, 4); lastEmit = now; }
     }
     document.addEventListener("pointermove", e => pointerMove(e.clientX, e.clientY), { passive: true });
@@ -934,10 +941,19 @@
     function frame(){
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
-      if (hasPointer && Math.random() < 0.3 && parts.length < 320) emit(mx, my, 1);
+      const settled = performance.now() - lastMove > 60;
+      const still = hasPointer && settled;
+      if (still) emit(mx, my, 1);
+      else if (hasPointer && Math.random() < 0.3 && parts.length < 320) emit(mx, my, 1);
       for (let i = parts.length - 1; i >= 0; i--){
         const p = parts[i];
-        p.x += p.vx; p.y += p.vy; p.vy -= 0.018; p.vx *= 0.985;
+        if (settled && !p.gentle) {
+          // trail leftovers from the move: fade quickly, kill the upward rush
+          p.life -= 0.05;
+          if (p.vy < -0.5) p.vy = -0.5;
+          p.vx *= 0.92;
+        }
+        p.x += p.vx; p.y += p.vy; p.vy -= (p.buoy || 0.014); p.vx *= 0.985;
         p.life -= p.decay; p.r *= 0.986;
         if (p.life <= 0.02 || p.r < 0.5){ parts.splice(i, 1); continue; }
         ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
